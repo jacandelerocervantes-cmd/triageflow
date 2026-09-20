@@ -1,0 +1,90 @@
+name: CI/CD Pipeline - Munich Emergency Triage Assistant
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ────────────────────────────────────────────────────────────────
+  # Gate 1: Backend Quality & Clinical Safety Gates
+  # ────────────────────────────────────────────────────────────────
+  backend-quality-gates:
+    name: Backend Quality & Clinical Regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Ruff Linter Check
+        run: |
+          ruff check .
+
+      - name: Mypy Typecheck
+        run: |
+          mypy . --ignore-missing-imports
+
+      - name: Clinical Safety & Unit Test Suite
+        run: |
+          python -m pytest
+
+  # ────────────────────────────────────────────────────────────────
+  # Gate 2: Release Provenance & Human Governance Gatekeeper
+  # Bloquea despliegues automatizados si no existe autoría / revisión humana (§4.2)
+  # ────────────────────────────────────────────────────────────────
+  validate-provenance:
+    name: Validate Provenance & AI Governance
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify human authoring / release authorization
+        env:
+          COMMIT_ACTOR: ${{ github.actor }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if [[ "$COMMIT_ACTOR" =~ (claude-code-bot|antigravity-agent|cursor-agent|copilot-bot|github-actions\[bot\]) ]]; then
+            echo "ERROR: Production deployment cannot be triggered autonomously by an automated AI agent."
+            exit 1
+          fi
+          if echo "$COMMIT_MSG" | grep -qE "(X-AI-Generated-By|CLAUDE_CODE_SESSION|Co-authored-by: Claude|Generated-by: Antigravity|Cursor-AI)"; then
+            echo "WARNING: AI generation signature detected in release commit. Human governance sign-off required."
+          fi
+
+  # ────────────────────────────────────────────────────────────────
+  # Staging Deployment (Automatic upon passing all gates)
+  # ────────────────────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy to Clinical Staging
+    needs: [backend-quality-gates, validate-provenance]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Staging Deploy Mock
+        run: echo "Staging deployment ready for clinical validation and integration checks."
+
+  # ────────────────────────────────────────────────────────────────
+  # Production Deployment (Requires Clinical Lead explicit approval)
+  # ────────────────────────────────────────────────────────────────
+  deploy-production:
+    name: Deploy to Production
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production Deploy Mock
+        run: echo "Production deployment approved and verified."

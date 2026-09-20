@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_esi_triage_hackathon",
+  "version": "3.0.0",
+  "path": "C:\\Users\\anton\\OneDrive\\Documents\\MunichTech EXPO AI-Powered Clinical Triage Assistant\\AI CLINICAL TRIAGE\\data\\synthetic_esi_triage.csv",
+  "sha256_hash": "ffffe30ea6fe963eda362f4fae0fb24055cbc05f53351e234c085385d565fab0",
+  "size_bytes": 74845,
+  "file_format": "csv",
+  "license": "MunichTech EXPO Hackathon Internal Synthetic Data License",
+  "provenance": "MunichTech EXPO synthetic clinical triage generator",
+  "data_type": "synthetic",
+  "phi_assessment_status": "passed_no_phi",
+  "permitted_uses": ["model_training"],
+  "responsible_steward": "MunichTech AI Safety Team",
+  "promotion_zone": "training",
+  "row_count": 400,
+  "column_count": 17,
+  "created_at": "2026-09-19T00:00:00+00:00",
+  "description": "Synthetic emergency triage cohort for controlled local EBM development only.",
+  "group_identifier_column": "record_id",
+  "group_identifier_role": "synthetic_subject_or_group"
+}

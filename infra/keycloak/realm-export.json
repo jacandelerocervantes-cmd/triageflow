@@ -1,0 +1,116 @@
+{
+  "id": "clinical-triage",
+  "realm": "clinical-triage",
+  "displayName": "AI Clinical Triage Assistant - Klinikum München",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "nurse",
+        "description": "Triage Nurse: can assess patients, perform initial triage, and accept or upgrade ESI recommendations."
+      },
+      {
+        "name": "physician",
+        "description": "Emergency Physician: full authority to assess, upgrade, or override/downgrade ESI 1/2 assessments."
+      },
+      {
+        "name": "admin",
+        "description": "Clinical Administrator: system configuration and audit log inspection."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ai-clinical-triage",
+      "name": "AI Clinical Triage Web & API Client",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "http://localhost:3000",
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:8000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000",
+        "http://localhost:8000",
+        "+"
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "nurse_schmidt",
+      "enabled": true,
+      "email": "maria.schmidt@klinikum-muenchen.de",
+      "firstName": "Maria",
+      "lastName": "Schmidt",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "nurse123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "nurse"
+      ]
+    },
+    {
+      "username": "dr_weber",
+      "enabled": true,
+      "email": "klaus.weber@klinikum-muenchen.de",
+      "firstName": "Klaus",
+      "lastName": "Weber",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "doctor123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "physician"
+      ]
+    },
+    {
+      "username": "admin_hosp",
+      "enabled": true,
+      "email": "admin.ed@klinikum-muenchen.de",
+      "firstName": "Admin",
+      "lastName": "Klinikum",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin",
+        "physician"
+      ]
+    }
+  ]
+}
+
